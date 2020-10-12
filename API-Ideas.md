@@ -29,7 +29,8 @@ session.drop_view('view_name') # resulting view created
 
 ### Load local or remote data
 
+```python
 session.load_json('example.json', path_to_list='people', table_name='import', field_name='person')
 session.load_xml('example.xml', base_tag='people', table_name='import', field_name='person')
 session.load_csv('example.csv', base_tag='people', table_name='import', field_name='person')
-
+```
