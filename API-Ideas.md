@@ -1,3 +1,4 @@
+## The session
 
 A session is the main object you are working with to connect with the database.  It is not global as it should be possible to query multiple databases in a single script.
 
