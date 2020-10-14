@@ -20,6 +20,13 @@ results = session.get_results('select * from table') # results contain JSON styl
 for row in session.async_results('select * from table'):
     do_something_with(row) # get each row in result one at a time
 ```
+### Load local or remote data
+
+```python
+session.load_json('example.json', path_to_list='people', table_name='import', field_name='person')
+session.load_xml('example.xml', base_tag='people', table_name='import', field_name='person')
+session.load_csv('example.csv', base_tag='people', table_name='import', field_name='person')
+session.load_dataframe(my_pandas_dataframe, table_name='import';)
 
 ### Create intermediate view of the data.  This is done with simple select statements.
 
@@ -33,11 +40,22 @@ session.add_table_indexes('table_name', [id, (id, name')]) # list of indexes to 
 session.add_unique_indexes('table_name', [id, (id, name')]) # list of indexes to be created.
 ```
 
-### Load local or remote data
+### Analyse dependencies of tables/views created with the tool.
 
 ```python
-session.load_json('example.json', path_to_list='people', table_name='import', field_name='person')
-session.load_xml('example.xml', base_tag='people', table_name='import', field_name='person')
-session.load_csv('example.csv', base_tag='people', table_name='import', field_name='person')
-session.load_dataframe(my_pandas_dataframe, table_name='import;)
+session.create_table('t1', sql='select * from table')
+session.create_table('t2', sql='select * from t1')
+session.create_table('t3', sql='select * from t2')
+
+session.show_dependencies() #  Shows a graph showing all table dependencies  t1 <- t2 <- t3
+session.drop_table(t2) #  Error will show saying that 't2 can not be dropped as t3 relies on it.
+session.drop_table(t2, force=True) # will drop table t2 anyway
+
+session.show_dependencies() #  Shows graph t1 <- t2 <- t3.   This keeps t2 in graph to show provenance even though the table has dropped.
+
+session.drop_table(t2, cascade =True) # drops table and all dependancies. In this case ignore t2 as it has already been dropped but still drop t2.
+
+session.show_dependencies() #  Shows graph of just t1
+
+session.drop_all() # drop all tables created with this tool in reverse dependency order.
 ```
